@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KACNUK BUG - OFFICIAL FINAL</title>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-red: #ff0055;
+            --neon-purple: #9d00ff;
+            --dark-bg: #0b0b0b;
+            --card-bg: #1a1a1a;
+            --accent-green: #32ff7e;
+        }
+        [x-cloak] { display: none !important; }
+        body { background-color: var(--dark-bg); font-family: 'Orbitron', sans-serif; color: white; margin: 0; display: flex; justify-content: center; min-height: 100vh; overflow-x: hidden; }
+        .app-container { width: 100%; max-width: 412px; position: relative; padding-bottom: 90px; }
+        
+        /* BANNER UTAMA */
+        .kacnuk-banner { 
+            margin: 0 15px 20px 15px; 
+            height: 180px; 
+            border-radius: 25px; 
+            background: url('https://i.postimg.cc/Wbsv2PSX/IMG-20260327-133741.png') center/cover; 
+            position: relative; 
+            overflow: hidden; 
+            border: 1px solid #333; 
+        }
+
+        /* TEXT GLOW DI LOGIN */
+        .login-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 0 10px var(--neon-red), 0 0 20px var(--neon-purple);
+            margin-bottom: 25px;
+            letter-spacing: 3px;
+        }
+        
+        .banner-overlay { position: absolute; bottom: 0; width: 100%; padding: 20px; background: linear-gradient(transparent, rgba(0,0,0,0.9)); box-sizing: border-box; }
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .modal-box { background: #111; border: 2px solid var(--neon-red); border-radius: 20px; padding: 30px; text-align: center; width: 100%; max-width: 300px; }
+        .header { display: flex; justify-content: space-between; padding: 20px; align-items: center; }
+        .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 0 15px; margin-bottom: 15px; }
+        .menu-card { background: var(--card-bg); border-radius: 20px; padding: 20px; border: 1px solid #222; cursor: pointer; }
+        .input-box { background: #111; border: 1px solid #333; border-radius: 12px; margin-bottom: 15px; padding: 0 15px; display: flex; align-items: center; }
+        .input-box input { background: transparent; border: none; color: white; padding: 18px 10px; width: 100%; outline: none; font-family: 'Orbitron'; font-size: 0.8rem; }
+        .p-code-box { margin-top: 20px; padding: 20px; border: 2px dashed var(--accent-green); border-radius: 15px; text-align: center; background: #000; }
+        .p-code-text { font-size: 1.8rem; color: var(--accent-green); font-weight: bold; letter-spacing: 4px; }
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 412px; height: 75px; background: #111; display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; border-top: 1px solid #222; border-radius: 25px 25px 0 0; z-index: 100; }
+        .nav-item { text-align: center; color: #555; font-size: 0.6rem; cursor: pointer; }
+        .nav-item.active { color: var(--accent-green); }
+        .btn-main { width: 100%; padding: 16px; background: linear-gradient(to right, var(--neon-red), var(--neon-purple)); border: none; border-radius: 12px; color: white; font-weight: bold; font-family: 'Orbitron'; cursor: pointer; }
+        .sidebar { position: fixed; top: 0; right: -280px; width: 280px; height: 100%; background: #111; z-index: 1000; transition: 0.4s; padding: 30px 20px; border-left: 2px solid var(--neon-red); }
+        .sidebar.active { right: 0; }
+    </style>
+</head>
+<body x-data="kacnukLogic()">
+
+    <div class="modal-overlay" x-show="showError" x-cloak @click="showError = false">
+        <div class="modal-box" @click.stop>
+            <div style="font-size: 3rem; margin-bottom: 15px;">🚫</div>
+            <h3 style="color: var(--neon-red); margin: 0 0 10px 0;">ACCESS DENIED</h3>
+            <p style="font-size: 0.7rem; color: #888;">Hanya Owner (<b>Bimz</b>) yang bisa akses menu ini.</p>
+            <button class="btn-main" style="margin-top: 15px; padding: 10px;" @click="showError = false">OK</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" x-show="showGoblkk" x-cloak @click="showGoblkk = false">
+        <div class="modal-box" @click.stop style="border-color: #ff9f43;">
+            <div style="font-size: 3rem; margin-bottom: 15px;">⚠️</div>
+            <h3 style="color: #ff9f43; margin: 0 0 10px 0;">GOBLKK!!</h3>
+            <p style="font-size: 0.8rem; color: #fff;">Contoh: <b>6282********</b></p>
+            <button class="btn-main" style="margin-top: 15px; padding: 10px; background: #ff9f43;" @click="showGoblkk = false">SIAP BOS</button>
+        </div>
+    </div>
+
+    <div class="sidebar" :class="showSidebar ? 'active' : ''">
+        <h3 style="color: var(--neon-red);">MENU</h3>
+        <div style="margin-top: 20px; padding: 15px; background: #1a1a1a; border-radius: 10px; cursor: pointer;" @click="logout()">🚪 Logout</div>
+        <div style="margin-top: 10px; padding: 15px; background: #1a1a1a; border-radius: 10px; cursor: pointer;" @click="showSidebar = false">❌ Tutup</div>
+    </div>
+
+    <div class="app-container">
+        <template x-if="!isLoggedIn">
+            <div style="padding: 25px; text-align: center; min-height: 100vh; display: flex; flex-direction: column; justify-content: center;">
+                <div class="kacnuk-banner" style="height: 150px; margin: 0 0 10px 0;"></div>
+                
+                <div class="login-title">KACNUK BUG</div>
+
+                <div class="input-box"><input type="text" x-model="uIn" placeholder="USERNAME"></div>
+                <div class="input-box"><input type="password" x-model="pIn" placeholder="PASSWORD"></div>
+                <button class="btn-main" @click="doLogin()">LOGIN</button>
+                <div style="margin-top: 20px; display: flex; gap: 10px;">
+                    <div style="flex:1; padding:12px; background:#1a1a1a; border:1px solid var(--neon-red); border-radius:10px; font-size:0.7rem;">MUSIC🎸</div>
+                    <a href="https://wa.me/628218045069" target="_blank" style="flex:1; padding:12px; background:linear-gradient(to right, var(--neon-purple), var(--neon-red)); border-radius:10px; text-decoration:none; color:white; font-size:0.7rem; display:flex; align-items:center; justify-content:center;">BUY AKSES💲</a>
+                </div>
+            </div>
+        </template>
+
+        <template x-if="isLoggedIn">
+            <div>
+                <div class="header">
+                    <h2 x-text="tab === 'HOME' ? 'KACNUK BUG' : tab"></h2>
+                    <div style="display: flex; gap: 15px;">
+                        <span @click="tab = 'PROFILE'" style="cursor:pointer;">👤</span>
+                        <span @click="showSidebar = true" style="color: var(--accent-green); cursor:pointer;">☰</span>
+                    </div>
+                </div>
+
+                <div x-show="tab === 'HOME'" x-cloak>
+                    <div class="kacnuk-banner">
+                        <div class="banner-overlay">
+                            <span style="background:var(--neon-red); font-size:0.5rem; padding:2px 8px; border-radius:5px;">Welcome</span>
+                            <h3 style="margin:5px 0;">KACNUK BUG</h3>
+                            <div style="font-size:0.7rem; color:gray;">Buy Acces Chat @Bimz</div>
+                        </div>
+                    </div>
+                    <div class="menu-grid">
+                        <div class="menu-card" @click="tab = 'SENDER'">
+                            <span style="color: var(--accent-green); font-size: 1.5rem;">⚙️</span>
+                            <b style="font-size: 0.9rem; display: block; margin-top: 10px;">Sender</b>
+                            <small style="color: gray; font-size: 0.6rem;">Pairing Code</small>
+                        </div>
+                        <div class="menu-card" @click="tab = 'PROFILE'">
+                            <span style="color: var(--neon-purple); font-size: 1.5rem;">👤</span>
+                            <b style="font-size: 0.9rem; display: block; margin-top: 10px;">Secure</b>
+                            <small style="color: gray; font-size: 0.6rem;">Info akun</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div x-show="tab === 'SENDER'" x-cloak style="padding: 15px;">
+                    <div class="menu-card" style="text-align: left;">
+                        <h3 style="color: var(--accent-green); margin: 0 0 10px 0;">Link Device</h3>
+                        <div class="input-box"><input type="number" x-model="targetNum" placeholder="Contoh: 62821xxxxxxxx"></div>
+                        <button class="btn-main" @click="getPairCode()" :disabled="loading">
+                            <span x-text="loading ? 'GENERATING...' : 'GET CODE'"></span>
+                        </button>
+                        <div x-show="pCode" class="p-code-box" x-transition>
+                            <div class="p-code-text" x-text="pCode"></div>
+                            <small style="color: var(--neon-red); display: block; margin-top: 10px; font-size: 0.5rem;">MASUKKAN KODE INI DI WA ANDA</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div x-show="tab === 'TOOLS'" x-cloak style="padding: 20px;">
+                    <div class="menu-card">
+                        <h3 style="color: var(--accent-green);">Create User</h3>
+                        <div class="input-box"><input type="text" x-model="newU" placeholder="Username"></div>
+                        <div class="input-box"><input type="text" x-model="newP" placeholder="Password"></div>
+                        <div class="input-box"><input type="number" x-model="newDays" placeholder="Hari"></div>
+                        <button class="btn-main" @click="addUser()">GENERATE</button>
+                    </div>
+                </div>
+
+                <div x-show="tab === 'STATS'" x-cloak style="padding: 20px;">
+                    <div class="menu-card">
+                        <h3 style="color: var(--neon-purple);">Analytic</h3>
+                        <p style="color: var(--accent-green);">Online: 19:00 - 23:00 WIB</p>
+                    </div>
+                </div>
+
+                <div x-show="tab === 'PROFILE'" x-cloak style="padding: 20px;">
+                    <div class="menu-card">
+                        <h3 style="color: var(--neon-red);">Account</h3>
+                        <div><small style="color:gray;">NAME:</small> <span x-text="currU.n"></span></div>
+                        <div><small style="color:gray;">ROLE:</small> <span style="color: var(--accent-green);" x-text="currU.r"></span></div>
+                    </div>
+                </div>
+
+                <div class="bottom-nav">
+                    <div class="nav-item" :class="tab === 'HOME' ? 'active' : ''" @click="tab = 'HOME'">🏠<br>HOME</div>
+                    <div class="nav-item" :class="tab === 'TOOLS' ? 'active' : ''" @click="checkOwner()">🛠️<br>TOOLS</div>
+                    <div class="nav-item" :class="tab === 'STATS' ? 'active' : ''" @click="tab = 'STATS'">📊<br>STATS</div>
+                    <div class="nav-item" :class="tab === 'PROFILE' ? 'active' : ''" @click="tab = 'PROFILE'">👤<br>PROFILE</div>
+                </div>
+            </div>
+        </template>
+    </div>
+
+    <script>
+        function kacnukLogic() {
+            return {
+                isLoggedIn: false, tab: 'HOME', showSidebar: false, showError: false, showGoblkk: false,
+                uIn: '', pIn: '', currU: null, newU: '', newP: '', newDays: '',
+                targetNum: '', pCode: '', loading: false,
+                db: JSON.parse(localStorage.getItem('kacnuk_final_db')) || [],
+                doLogin() {
+                    if(this.uIn === 'bimz' && this.pIn === '123456789') {
+                        this.currU = {n:'bimz', p:'123456789', r:'owner', exp:'unlimited'};
+                        this.isLoggedIn = true;
+                    } else {
+                        let user = this.db.find(x => x.n === this.uIn && x.p === this.pIn);
+                        if(user) { this.isLoggedIn = true; this.currU = user; } 
+                        else { alert("Akses Ditolak!"); }
+                    }
+                },
+                getPairCode() {
+                    if(!this.targetNum || !this.targetNum.startsWith('62') || this.targetNum.length < 10) {
+                        this.showGoblkk = true; return;
+                    }
+                    this.loading = true; this.pCode = '';
+                    setTimeout(() => {
+                        this.loading = false;
+                        this.pCode = Math.random().toString(36).substring(2, 6).toUpperCase() + "-" + Math.random().toString(36).substring(7, 11).toUpperCase();
+                    }, 1500);
+                },
+                checkOwner() {
+                    if(this.currU.r === 'owner') { this.tab = 'TOOLS'; }
+                    else { this.showError = true; }
+                },
+                addUser() {
+                    if(!this.newU || !this.newP || !this.newDays) return alert("Isi data!");
+                    this.db.push({n: this.newU, p: this.newP, r: 'member', exp: this.newDays});
+                    localStorage.setItem('kacnuk_final_db', JSON.stringify(this.db));
+                    alert("User Created!");
+                    this.newU = ''; this.newP = ''; this.newDays = '';
+                },
+                logout() { this.isLoggedIn = false; this.showSidebar = false; this.tab = 'HOME'; }
+            }
+        }
+    </script>
+</body>
+</html>
